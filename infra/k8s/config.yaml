@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: asebem-config
+  namespace: asebem
+data:
+  KAFKA_BOOTSTRAP: kafka.asebem.svc:9092
+  EUREKA_URL: http://discovery.asebem.svc:8761/eureka
+  REDIS_HOST: redis.asebem.svc
+  DB_USER: asebem
+  MEMBERSHIP_PERIOD_MODE: fixed
+---
+# Les vraies valeurs sont injectées par le coffre de secrets (jamais dans le dépôt, §18.1).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: asebem-secrets
+  namespace: asebem
+type: Opaque
+stringData:
+  DB_PASSWORD: a-remplacer
+  JWT_SECRET: a-remplacer-par-32-caracteres-minimum
+  INTERNAL_TOKEN: a-remplacer
+  CARD_SECRET: a-remplacer-par-32-caracteres-minimum
+  PAYMENT_WEBHOOK_SECRET: a-remplacer

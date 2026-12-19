@@ -9,9 +9,9 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.tsx",
-    "test": "node --import tsx --test src/domain/__tests__/*.test.ts src/api/__tests__/*.test.ts",
-    "test:unit": "node --import tsx --test src/domain/__tests__/*.test.ts",
-    "test:integration": "node --import tsx --test --test-force-exit src/api/__tests__/*.test.ts",
+    "test": "tsx --test src/domain/__tests__/*.test.ts src/api/__tests__/*.test.ts",
+    "test:unit": "tsx --test src/domain/__tests__/*.test.ts",
+    "test:integration": "tsx --test --test-force-exit src/api/__tests__/*.test.ts",
     "test:e2e": "maestro test .maestro",
     "check:copy": "node scripts/check-copy.mjs"
   },
@@ -45,6 +45,7 @@
     "eslint": "^8.57.0",
     "eslint-config-expo": "~10.0.0",
     "tsx": "^4.19.0",
-    "typescript": "~5.9.0"
+    "typescript": "~5.9.0",
+    "@types/node": "^22.0.0"
   }
 }

@@ -1,14 +1,13 @@
 /**
- * Câblage complet du contrat Api sur les routes REST du cahier (§15).
- * Le backend Django renvoie du snake_case ; on convertit en camelCase à l'entrée
- * et en snake_case à la sortie.
+ * Câblage complet du contrat Api sur les routes REST du cahier (§15), servies par les
+ * microservices Spring Boot derrière la passerelle. Le backend parle camelCase ; la
+ * conversion d'entrée reste en place pour tolérer un service qui répondrait en snake_case.
  */
 import type { Api, LoginResult, Tokens } from './contract';
 import { HttpApi } from './http';
 import { normalizeMatricule } from '../domain/auth';
 
 const toCamel = (s: string) => s.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
-const toSnake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
 function convertKeys(v: unknown, fn: (s: string) => string): unknown {
   if (Array.isArray(v)) return v.map((x) => convertKeys(x, fn));
@@ -18,7 +17,7 @@ function convertKeys(v: unknown, fn: (s: string) => string): unknown {
   return v;
 }
 const camel = <T>(v: unknown) => convertKeys(v, toCamel) as T;
-const snake = (v: unknown) => convertKeys(v, toSnake) as Record<string, unknown>;
+const snake = (v: unknown) => v as Record<string, unknown>;
 
 export function createHttpApi(baseUrl: string, wsUrl: string): Api {
   const h = new HttpApi(baseUrl, wsUrl);
@@ -49,16 +48,43 @@ export function createHttpApi(baseUrl: string, wsUrl: string): Api {
     getCharter: () => get('/charter/current/'),
     acceptCharter: (version) => post('/charter/accept/', { version }),
 
-    getMe: () => get('/members/me/'),
+    getMe: async () => {
+      // Le profil vient de deux services : identité (compte, rôles, charte) et membres (dossier)
+      const [user, member] = await Promise.all([get<Record<string, unknown>>('/auth/me/'), get<Record<string, unknown>>('/members/me/')]);
+      return {
+        user: {
+          id: user.id, matricule: user.matricule || null, email: user.email, twoFactorEnabled: user.twoFactorEnabled,
+          charterVersionAccepted: user.charterVersionAccepted || null, charterAcceptedAt: null,
+          roles: ((user.roles as string[]) ?? ['member']).map((role) => ({ role, sectionId: null })),
+        },
+        member: {
+          ...member,
+          privacy: { phoneVisibleTo: 'nobody', emailVisibleTo: 'nobody', readReceipts: true, showOnline: true, hideNameInLeaderboards: false },
+          badges: [], clubs: [], phone: '', arrivalDate: '',
+        },
+        sanction: null,
+        accountCreatedAt: '',
+      } as never;
+    },
     updateMe: (p) => patch('/members/me/', p),
     listSections: () => get('/sections/'),
-    getMembership: () => get('/memberships/me/'),
+    getMembership: async () => {
+      const m = await get<{ status: string; adhesionSettled: boolean; validUntil: string | null; due: { code: string; amount: number | string }[] }>('/memberships/me/');
+      return {
+        status: m.status,
+        adhesion: m.adhesionSettled ? { memberId: '', paidAt: 'reglee', waived: false } : null,
+        memberships: [],
+        validUntil: m.validUntil,
+        due: m.due.map((d) => ({ code: d.code, amount: Number(d.amount).toFixed(2) })),
+      } as never;
+    },
     getProducts: () => get('/products/'),
-    initiatePayment: (products, method) => post('/payments/initiate/', { products, method }),
-    uploadProof: (paymentId, file) => {
-      const fd = new FormData();
-      fd.append('file', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
-      return h.post(`/payments/${paymentId}/proofs/`, fd).then((r) => camel(r));
+    initiatePayment: (products, method) => post('/payments/initiate/', { products, method: method.toUpperCase() }),
+    // Flux signé (§4) : le fichier part directement vers le stockage, puis sa clé est confirmée ici
+    uploadProof: async (paymentId, file) => {
+      const { uploadUrl, fileKey } = await post<{ uploadUrl: string; fileKey: string }>('/media/upload-url/', { name: file.name, mimeType: file.mimeType, size: file.size });
+      await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.mimeType }, body: await (await fetch(file.uri)).blob() });
+      return post(`/payments/${paymentId}/proofs/`, { fileKey });
     },
     listPayments: () => get('/payments/me/'),
     listReceipts: () => get('/receipts/me/'),

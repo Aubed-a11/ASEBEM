@@ -1,0 +1,25 @@
+groups:
+  - name: asebem
+    rules:
+      - alert: ApiIndisponible
+        expr: up{job="asebem"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Le service {{ $labels.instance }} ne répond plus depuis 2 minutes"
+      - alert: LatenceElevee
+        expr: histogram_quantile(0.95, sum by (le, application) (rate(http_server_requests_seconds_bucket[5m]))) > 0.3
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Temps de réponse au 95e centile supérieur à 300 ms sur {{ $labels.application }}"
+      - alert: OutboxBloquee
+        expr: increase(asebem_outbox_failed_total[10m]) > 20
+        labels: { severity: warning }
+        annotations:
+          summary: "Les événements ne partent plus vers Kafka"
+      - alert: MenaceSignalee
+        expr: increase(asebem_reports_total{reason="THREAT"}[5m]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "Une menace vient d'être signalée"

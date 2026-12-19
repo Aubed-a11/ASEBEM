@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: games
+  namespace: asebem
+  labels: { app: games }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: games } }
+  template:
+    metadata:
+      labels: { app: games }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8087"
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: games
+          image: asebem/games-service:latest
+          ports: [{ containerPort: 8087 }]
+          envFrom:
+            - configMapRef: { name: asebem-config }
+            - secretRef: { name: asebem-secrets }
+          env: [{"name": "SERVER_PORT", "value": "8087"}, {"name": "DB_URL", "value": "jdbc:postgresql://postgres.asebem.svc:5432/games"}]
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8087 }
+            initialDelaySeconds: 20
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8087 }
+            initialDelaySeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: games
+  namespace: asebem
+spec:
+  selector: { app: games }
+  ports: [{ port: 8087, targetPort: 8087 }]

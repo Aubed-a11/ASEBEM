@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discovery
+  namespace: asebem
+  labels: { app: discovery }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: discovery } }
+  template:
+    metadata:
+      labels: { app: discovery }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8761"
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: discovery
+          image: asebem/discovery-server:latest
+          ports: [{ containerPort: 8761 }]
+          envFrom:
+            - configMapRef: { name: asebem-config }
+            - secretRef: { name: asebem-secrets }
+          env: [{"name": "SERVER_PORT", "value": "8761"}]
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8761 }
+            initialDelaySeconds: 20
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8761 }
+            initialDelaySeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: discovery
+  namespace: asebem
+spec:
+  selector: { app: discovery }
+  ports: [{ port: 8761, targetPort: 8761 }]

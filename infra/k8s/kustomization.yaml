@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - config.yaml
+  - discovery.yaml
+  - gateway.yaml
+  - identity.yaml
+  - member.yaml
+  - social.yaml
+  - moderation.yaml
+  - notification.yaml
+  - assistant.yaml
+  - games.yaml
+  - hpa.yaml
+  - ingress.yaml

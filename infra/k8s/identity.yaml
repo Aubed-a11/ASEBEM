@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity
+  namespace: asebem
+  labels: { app: identity }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: identity } }
+  template:
+    metadata:
+      labels: { app: identity }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: identity
+          image: asebem/identity-service:latest
+          ports: [{ containerPort: 8081 }]
+          envFrom:
+            - configMapRef: { name: asebem-config }
+            - secretRef: { name: asebem-secrets }
+          env: [{"name": "SERVER_PORT", "value": "8081"}, {"name": "DB_URL", "value": "jdbc:postgresql://postgres.asebem.svc:5432/identity"}]
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8081 }
+            initialDelaySeconds: 20
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8081 }
+            initialDelaySeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity
+  namespace: asebem
+spec:
+  selector: { app: identity }
+  ports: [{ port: 8081, targetPort: 8081 }]

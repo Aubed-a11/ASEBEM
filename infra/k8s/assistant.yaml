@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant
+  namespace: asebem
+  labels: { app: assistant }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: assistant } }
+  template:
+    metadata:
+      labels: { app: assistant }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8086"
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: assistant
+          image: asebem/assistant-service:latest
+          ports: [{ containerPort: 8086 }]
+          envFrom:
+            - configMapRef: { name: asebem-config }
+            - secretRef: { name: asebem-secrets }
+          env: [{"name": "SERVER_PORT", "value": "8086"}, {"name": "DB_URL", "value": "jdbc:postgresql://postgres.asebem.svc:5432/assistant"}]
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8086 }
+            initialDelaySeconds: 20
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8086 }
+            initialDelaySeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: assistant
+  namespace: asebem
+spec:
+  selector: { app: assistant }
+  ports: [{ port: 8086, targetPort: 8086 }]

@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: social
+  namespace: asebem
+  labels: { app: social }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: social } }
+  template:
+    metadata:
+      labels: { app: social }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8083"
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: social
+          image: asebem/social-service:latest
+          ports: [{ containerPort: 8083 }]
+          envFrom:
+            - configMapRef: { name: asebem-config }
+            - secretRef: { name: asebem-secrets }
+          env: [{"name": "SERVER_PORT", "value": "8083"}, {"name": "DB_URL", "value": "jdbc:postgresql://postgres.asebem.svc:5432/social"}]
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8083 }
+            initialDelaySeconds: 20
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8083 }
+            initialDelaySeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: social
+  namespace: asebem
+spec:
+  selector: { app: social }
+  ports: [{ port: 8083, targetPort: 8083 }]
