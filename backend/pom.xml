@@ -45,7 +45,7 @@
     <jjwt.version>0.12.6</jjwt.version>
     <springdoc.version>2.6.0</springdoc.version>
     <wiremock.version>3.9.2</wiremock.version>
-    <jacoco.version>0.8.12</jacoco.version>
+    <jacoco.version>0.8.16</jacoco.version>
   </properties>
 
   <dependencyManagement>
