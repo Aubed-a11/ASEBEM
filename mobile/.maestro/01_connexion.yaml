@@ -1,0 +1,11 @@
+appId: ma.asebem.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "ASEBEM"
+- tapOn: "Matricule ASEBEM"
+- inputText: "2026-0142"
+- tapOn: "Mot de passe"
+- inputText: "Cotonou2026!"
+- tapOn: "Se connecter"
+- assertVisible: "Bonjour"

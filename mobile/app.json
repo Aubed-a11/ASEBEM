@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "ASEBEM",
+    "slug": "asebem",
+    "scheme": "asebem",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0A1626",
+    "ios": {
+      "bundleIdentifier": "ma.asebem.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "La caméra sert à scanner le QR de contact d’un membre.",
+        "NSFaceIDUsageDescription": "Face ID sert à déverrouiller votre session ASEBEM.",
+        "NSPhotoLibraryUsageDescription": "Vos photos servent à déposer un justificatif de paiement ou à publier une story."
+      },
+      "associatedDomains": ["applinks:app.asebem.ma"]
+    },
+    "android": {
+      "package": "ma.asebem.app",
+      "minSdkVersion": 26,
+      "permissions": ["CAMERA", "USE_BIOMETRIC"],
+      "intentFilters": [
+        { "action": "VIEW", "autoVerify": true, "data": [{ "scheme": "https", "host": "app.asebem.ma" }], "category": ["BROWSABLE", "DEFAULT"] }
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      ["expo-camera", { "cameraPermission": "La caméra sert à scanner le QR de contact d’un membre." }],
+      ["expo-local-authentication", { "faceIDPermission": "Face ID sert à déverrouiller votre session ASEBEM." }]
+    ],
+    "extra": { "eas": { "projectId": "a-renseigner" } }
+  }
+}

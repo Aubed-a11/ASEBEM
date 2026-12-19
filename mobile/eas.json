@@ -1,0 +1,9 @@
+{
+  "cli": { "version": ">= 12.0.0" },
+  "build": {
+    "development": { "developmentClient": true, "distribution": "internal" },
+    "preview": { "distribution": "internal", "env": { "EXPO_PUBLIC_API_MODE": "http", "EXPO_PUBLIC_API_URL": "https://recette.api.asebem.ma/api/v1", "EXPO_PUBLIC_WS_URL": "wss://recette.api.asebem.ma/ws/" } },
+    "production": { "env": { "EXPO_PUBLIC_API_MODE": "http", "EXPO_PUBLIC_API_URL": "https://api.asebem.ma/api/v1", "EXPO_PUBLIC_WS_URL": "wss://api.asebem.ma/ws/" } }
+  },
+  "submit": { "production": {} }
+}

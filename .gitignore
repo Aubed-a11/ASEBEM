@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+target/
+*.class
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
+*.log
