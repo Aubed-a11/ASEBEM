@@ -1,5 +1,6 @@
 package ma.asebem.notification.application;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
@@ -31,12 +32,12 @@ public class EventRouter {
     @KafkaListener(topics = {Topics.IDENTITY, Topics.MEMBERSHIP, Topics.MODERATION, Topics.SOCIAL}, groupId = "notification-service")
     public void onEvent(String raw) throws Exception {
         JsonNode e = mapper.readTree(raw);
-        for (Notification n : route(e.path("type").asText(), mapper.convertValue(e.path("payload"), Map.class))) {
+        Map<String, Object> payload = mapper.convertValue(e.path("payload"), new TypeReference<Map<String, Object>>() {});
+        for (Notification n : route(e.path("type").asText(), payload)) {
             senders.forChannel(n.channel()).send(n);
         }
     }
 
-    @SuppressWarnings("unchecked")
     public List<Notification> route(String type, Map<String, Object> p) {
         List<Notification> out = new ArrayList<>();
         switch (type) {

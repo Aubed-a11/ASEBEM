@@ -1,14 +1,22 @@
 version: 2
+# Mises à jour mineures et correctives uniquement : les versions majeures (Spring Boot 4, Expo suivant)
+# demandent une migration planifiée et sont faites à la main.
 updates:
   - package-ecosystem: maven
     directory: /backend
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /mobile
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
   - package-ecosystem: docker
     directory: /backend
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }

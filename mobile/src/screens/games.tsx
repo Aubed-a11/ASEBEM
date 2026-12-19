@@ -118,7 +118,7 @@ export function QuizScreen({ navigation }: AppScreen<'Quiz'>) {
   const [result, setResult] = useState<QuizAnswerResult | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [left, setLeft] = useState(RULES.QUIZ_SECONDS_PER_QUESTION);
+  const [left, setLeft] = useState<number>(RULES.QUIZ_SECONDS_PER_QUESTION);
   const [final, setFinal] = useState<number | null>(null);
   const startedAt = useRef(Date.now());
 
