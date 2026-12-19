@@ -7,7 +7,7 @@ COPY platform platform
 COPY services services
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -pl ${MODULE} -am package -DskipTests
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 ARG MODULE
 RUN addgroup -S asebem && adduser -S asebem -G asebem
 WORKDIR /app
