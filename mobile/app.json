@@ -21,7 +21,6 @@
     },
     "android": {
       "package": "ma.asebem.app",
-      "minSdkVersion": 26,
       "permissions": [
         "CAMERA",
         "USE_BIOMETRIC"
