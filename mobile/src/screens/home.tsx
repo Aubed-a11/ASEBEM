@@ -18,6 +18,7 @@ import { STATUS_HELP, daysUntil, formatMAD, sumMoney } from '../domain/membershi
 import { groupStoriesForBar } from '../domain/social';
 import { EMERGENCY_NUMBERS, formatLocal, relativeTime } from '../domain/services';
 import { showError, useRealtime } from '../lib/hooks';
+import { onForegroundPush } from '../lib/push';
 import type { AppScreen, AppStackParams } from '../navigation/types';
 
 type Nav = NativeStackNavigationProp<AppStackParams>;
@@ -37,6 +38,12 @@ export function HomeScreen() {
   const notifs = useQuery({ queryKey: ['notifications'], queryFn: api.listNotifications.bind(api) });
   const convs = useQuery({ queryKey: ['conversations'], queryFn: api.listConversations.bind(api), enabled: can('read_members') });
   const requests = useQuery({ queryKey: ['contactRequests'], queryFn: api.listContactRequests.bind(api), enabled: can('read_members') });
+
+  // Notification push reçue app ouverte : on rafraîchit l'accueil, sans bannière par-dessus
+  React.useEffect(() => onForegroundPush(() => {
+    void qc.invalidateQueries({ queryKey: ['notifications'] });
+    void refreshMe();
+  }), []);
 
   useRealtime((e) => {
     if (e.type === 'notification.new') {

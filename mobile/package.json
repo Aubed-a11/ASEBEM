@@ -13,7 +13,8 @@
     "test:unit": "tsx --test src/domain/__tests__/*.test.ts",
     "test:integration": "tsx --test --test-force-exit src/api/__tests__/*.test.ts",
     "test:e2e": "maestro test .maestro",
-    "check:copy": "node scripts/check-copy.mjs"
+    "check:copy": "node scripts/check-copy.mjs",
+    "build:dev": "eas build --profile development"
   },
   "dependencies": {
     "@expo-google-fonts/bricolage-grotesque": "^0.4.0",
@@ -38,7 +39,10 @@
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",
     "react-native-svg": "15.12.1",
-    "zustand": "^5.0.0"
+    "zustand": "^5.0.0",
+    "@react-native-firebase/app": "^23.0.0",
+    "@react-native-firebase/messaging": "^23.0.0",
+    "expo-build-properties": "~1.0.0"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",

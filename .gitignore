@@ -12,3 +12,6 @@ target/
 coverage/
 .DS_Store
 *.log
+
+# Fichiers de configuration Firebase : fournis par les secrets EAS, jamais versionnés
+mobile/firebase/

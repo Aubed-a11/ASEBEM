@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { api, type Me, type MembershipOverview, type Tokens } from '../api';
 import { capabilitiesFor, type Capability } from '../domain/membership';
 import { mustAcceptCharter } from '../domain/auth';
+import { registerPushToken, unregisterPushToken } from '../lib/push';
 
 const TOKENS_KEY = 'asebem.tokens';
 const BIOMETRIC_KEY = 'asebem.biometric';
@@ -60,6 +61,7 @@ export const useSession = create<SessionState>((set, get) => ({
     set({ tokens });
     try {
       await get().refreshMe();
+      void registerPushToken();
     } catch {
       await get().signOut();
     }
@@ -71,6 +73,7 @@ export const useSession = create<SessionState>((set, get) => ({
     api.setTokens(tokens);
     set({ tokens, locked: false });
     await get().refreshMe();
+    void registerPushToken();
   },
 
   async refreshMe() {
@@ -91,6 +94,7 @@ export const useSession = create<SessionState>((set, get) => ({
     try {
       await get().refreshMe();
       set({ locked: false });
+      void registerPushToken();
       return true;
     } catch {
       await get().signOut();
@@ -113,6 +117,7 @@ export const useSession = create<SessionState>((set, get) => ({
   },
 
   async signOut() {
+    await unregisterPushToken(); // avant la révocation du jeton d'accès
     const { tokens } = get();
     if (tokens) await api.logout(tokens.refresh).catch(() => undefined);
     await SecureStore.deleteItemAsync(TOKENS_KEY);

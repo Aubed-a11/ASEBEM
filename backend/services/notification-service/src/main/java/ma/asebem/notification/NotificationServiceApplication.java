@@ -36,7 +36,7 @@ public class NotificationServiceApplication {
                                 @Value("${asebem.fcm.service-account-json:}") String fcmAccount) {
         NotificationSender push = fcmProject.isBlank() || fcmAccount.isBlank()
             ? new PushSender(metrics)
-            : new FcmPushSender(fcmProject, fcmAccount, tokens, metrics);
+            : FcmPushSender.fromServiceAccount(fcmProject, fcmAccount, tokens, false, metrics);
         return new SenderFactory(Map.of(
             Notification.Channel.EMAIL, new EmailSender(mail, from, metrics),
             Notification.Channel.PUSH, push));
