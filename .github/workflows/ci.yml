@@ -37,7 +37,7 @@ jobs:
     defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21, cache: maven }
       - run: mvn -B -ntp test
       - uses: actions/upload-artifact@v4
@@ -53,7 +53,7 @@ jobs:
     defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21, cache: maven }
       - name: Version d'API Docker pour Testcontainers
         run: echo "api.version=1.44" > ~/.docker-java.properties
@@ -74,7 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21, cache: maven }
       - name: Résoudre les dépendances Maven (cache local pour Trivy)
         run: mvn -B -ntp -q -f backend/pom.xml -DskipTests install
@@ -91,7 +91,7 @@ jobs:
     needs: [backend-integration]
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21, cache: maven }
       - name: Démarrer la pile complète
         run: docker compose -f infra/docker-compose.yml up -d --build --wait --wait-timeout 600
