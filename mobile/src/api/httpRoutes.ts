@@ -183,6 +183,13 @@ export function createHttpApi(baseUrl: string, wsUrl: string): Api {
     createServiceRequest: (service, subject, body) => post('/service-requests/', { service, subject, body }),
     createSupportRequest: (input) => post('/support/', input),
 
+    registerPushToken: async (token, platform) => {
+      await post('/devices/push-token/', { token, platform });
+    },
+    unregisterPushToken: async (token) => {
+      await del(`/devices/push-token/${q({ token })}`);
+    },
+
     connectRealtime: (cb) => h.connectRealtime(cb),
     subscribe: (t) => h.subscribe(t),
     unsubscribe: (t) => h.unsubscribe(t),

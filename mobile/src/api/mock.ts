@@ -1315,6 +1315,15 @@ export class MockApi implements Api {
     return { id: uid('sup') };
   }
 
+  // --- Notifications push : sans effet en démo --------------------------------------------------
+  private pushTokens = new Map<string, UUID>();
+  async registerPushToken(token: string) {
+    this.pushTokens.set(token, this.me().user.id);
+  }
+  async unregisterPushToken(token: string) {
+    this.pushTokens.delete(token);
+  }
+
   // --- Temps réel ---------------------------------------------------------------------------------
   connectRealtime(onEvent: (e: RealtimeEvent) => void) {
     this.listeners.add(onEvent);

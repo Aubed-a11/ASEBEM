@@ -227,6 +227,10 @@ export interface Api {
   createServiceRequest(service: ServiceRequest['service'], subject: string, body: string): Promise<ServiceRequest>;
   createSupportRequest(input: { pseudonym: string | null; body: string; urgent: boolean }): Promise<{ id: UUID }>;
 
+  // Notifications push (§3) : jeton FCM du téléphone
+  registerPushToken(token: string, platform: 'android' | 'ios'): Promise<void>;
+  unregisterPushToken(token: string): Promise<void>;
+
   // Temps réel (§15.5)
   connectRealtime(onEvent: (e: RealtimeEvent) => void): () => void;
   subscribe(target: { channelId?: UUID; conversationId?: UUID }): void;

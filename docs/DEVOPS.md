@@ -61,3 +61,34 @@ Chaque connecteur garde un mode démo par défaut. Le passage au service réel s
 Pour le paiement, les chemins et les noms de champs du prestataire retenu se règlent aussi par configuration (`create-path`, `verify-path`, `checkout-url-field`, `status-field`, `amount-field`, `paid-value`). Le montant confirmé par le prestataire doit être exactement le total attendu ; sinon, rien n'est validé.
 
 Pour les notifications push, l'application enregistre le jeton du téléphone sur `POST /api/v1/devices/push-token`. Les alertes de menace partent sur le sujet Firebase `moderateurs`.
+
+## Tester les connecteurs
+
+Deux niveaux de tests couvrent chaque service externe.
+
+**Contrat, à chaque CI.** Un faux prestataire (WireMock) ou un vrai serveur compatible S3 (MinIO en conteneur) vérifie ce que nos adaptateurs envoient et comment ils lisent les réponses :
+
+| Test | Ce qui est vérifié |
+|---|---|
+| `HttpPaymentGatewayTest` | référence, devise MAD, montant exact, clé API ; paiement confirmé seulement au statut payé et au montant exact |
+| `FcmPushSenderTest` | envoi à chaque téléphone du membre, alerte de menace au sujet `moderateurs`, jeton périmé supprimé, mode `validate_only` |
+| `ProviderAdaptersTest` | réponse et flux de l'assistant, température 0, passages transmis, vecteurs de 384 dimensions |
+| `S3FileStorageIT` | dépôt par URL signée, lecture signée, refus sans signature, refus après expiration |
+
+**Vrais comptes, dès que les secrets existent.** `FirebaseLiveIT`, `RealProvidersLiveIT` et `AssistantProviderLiveIT` sont ignorés tant que leurs secrets GitHub sont vides. Une fois renseignés, ils tournent dans le job d'intégration sans effet durable : Firebase en mode validation (aucun téléphone ne reçoit rien), un fichier de contrôle déposé puis effacé, une session de paiement de 1 MAD créée mais jamais réglée.
+
+| Secret GitHub | Pour |
+|---|---|
+| `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON` | Firebase |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | stockage |
+| `MOBILE_MONEY_BASE_URL`, `MOBILE_MONEY_API_KEY` | paiement (bac à sable du prestataire) |
+| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | assistant |
+
+## Notifications push de bout en bout
+
+1. Le Bureau crée le projet Firebase et y ajoute l'app Android (`ma.asebem.app`) et l'app iOS.
+2. Le compte de service (JSON) va dans le coffre du cluster sous `FCM_SERVICE_ACCOUNT_JSON`, avec `FCM_PROJECT_ID`.
+3. `google-services.json` et `GoogleService-Info.plist` sont déclarés comme variables EAS de type fichier (`GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`), ou posés dans `mobile/firebase/` en local. Ce dossier n'est jamais versionné.
+4. `npm run build:dev` produit un build de développement. Expo Go ne contient pas le module Firebase : l'app y fonctionne, sans push.
+
+Parcours : à la connexion, l'app demande l'autorisation, récupère le jeton FCM et l'envoie à `POST /api/v1/devices/push-token`. Un jeton renouvelé est réenvoyé aussitôt. À la déconnexion, `DELETE /api/v1/devices/push-token?token=` le retire. Côté serveur, un jeton que Firebase déclare invalide est supprimé au premier envoi. Une notification reçue app ouverte rafraîchit l'accueil au lieu d'afficher une bannière.
