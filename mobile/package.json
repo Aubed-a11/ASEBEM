@@ -14,7 +14,8 @@
     "test:integration": "tsx --test --test-force-exit src/api/__tests__/*.test.ts",
     "test:e2e": "maestro test .maestro",
     "check:copy": "node scripts/check-copy.mjs",
-    "build:dev": "eas build --profile development"
+    "build:dev": "eas build --profile development",
+    "build:web": "expo export --platform web --output-dir dist-web"
   },
   "dependencies": {
     "@expo-google-fonts/bricolage-grotesque": "^0.4.0",
@@ -42,7 +43,10 @@
     "zustand": "^5.0.0",
     "@react-native-firebase/app": "^23.0.0",
     "@react-native-firebase/messaging": "^23.0.0",
-    "expo-build-properties": "~1.0.0"
+    "expo-build-properties": "~1.0.0",
+    "react-dom": "19.1.0",
+    "react-native-web": "^0.21.0",
+    "@expo/metro-runtime": "~6.1.2"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",

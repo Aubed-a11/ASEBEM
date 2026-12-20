@@ -14,9 +14,12 @@ spring:
           globalcors:
             cors-configurations:
               '[/**]':
-                allowed-origin-patterns: "https://app.asebem.ma,http://localhost:*"
-                allowed-methods: GET,POST,PATCH,DELETE,OPTIONS
+                # Espace membre web (app.asebem-nationale.ma) et développement local
+                allowed-origin-patterns: ${CORS_ORIGINS:https://app.asebem-nationale.ma,https://app.asebem.ma,http://localhost:*}
+                allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
                 allowed-headers: "*"
+                exposed-headers: Retry-After
+                max-age: 3600
           default-filters:
             - name: CircuitBreaker
               args:

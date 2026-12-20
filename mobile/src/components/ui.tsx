@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../theme/ThemeProvider';
 import { fonts, radius, screenMargin, space, touch, type } from '../theme/tokens';
+import { contentWidth, useLayout } from '../theme/layout';
 import type { MemberStatus } from '../domain/types';
 import { STATUS_LABEL } from '../domain/membership';
 import { isDemo } from '../api';
@@ -44,22 +45,28 @@ export function Text({
 }
 
 export function Screen({
-  children, scroll = true, padded = true, refreshing, onRefresh, style, edges = ['top'],
+  children, scroll = true, padded = true, refreshing, onRefresh, style, edges = ['top'], width = 'reading',
 }: {
   children: React.ReactNode; scroll?: boolean; padded?: boolean; refreshing?: boolean; onRefresh?: () => void;
   style?: StyleProp<ViewStyle>; edges?: ('top' | 'bottom')[];
+  /** Largeur maximale du contenu sur grand écran : formulaire, lecture ou tableau de bord. */
+  width?: keyof typeof contentWidth;
 }) {
   const { p } = useTheme();
+  const { medium } = useLayout();
+  // Sur grand écran, le contenu forme une colonne centrée au lieu de s'étirer sur toute la largeur
+  const column: ViewStyle = { width: '100%', maxWidth: contentWidth[width], alignSelf: 'center' };
+  const pad = medium ? 32 : screenMargin;
   const content = scroll ? (
     <ScrollView
-      contentContainerStyle={[padded && { padding: screenMargin, paddingBottom: 48 }, style]}
+      contentContainerStyle={[column, padded && { padding: pad, paddingBottom: 56 }, style]}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={p.gold} /> : undefined}
     >
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1 }, padded && { padding: screenMargin }, style]}>{children}</View>
+    <View style={[{ flex: 1 }, column, padded && { padding: pad }, style]}>{children}</View>
   );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }} edges={edges}>

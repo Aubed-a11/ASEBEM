@@ -1,0 +1,76 @@
+name: Espace membre web
+
+# Construit la version web de l'application et la publie sur la branche web-dist.
+# L'hébergement (cPanel) récupère cette branche et la copie dans le dossier du sous-domaine.
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Adresse de l'API (vide : celle de la recette en cours)"
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-dist
+  cancel-in-progress: true
+
+env:
+  # Recette actuelle (codespace). À remplacer par https://api.asebem-nationale.ma/api/v1 sur un serveur permanent.
+  DEFAULT_API_URL: https://ideal-spoon-q7jg7vx5ppgjf67x-8080.app.github.dev/api/v1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run check:copy
+      - name: Export web
+        run: |
+          API="${{ inputs.api_url }}"; API="${API:-$DEFAULT_API_URL}"
+          [[ "$API" == https://*/api/v1 ]] || { echo "::error::Adresse d'API invalide"; exit 1; }
+          export EXPO_PUBLIC_API_MODE=http
+          export EXPO_PUBLIC_API_URL="$API"
+          export EXPO_PUBLIC_WS_URL="$(echo "$API" | sed -e 's#^https#wss#' -e 's#/api/v1$#/ws/#')"
+          echo "API $EXPO_PUBLIC_API_URL  WS $EXPO_PUBLIC_WS_URL"
+          npx expo export --platform web --output-dir dist-web
+          test -f dist-web/index.html && test -f dist-web/.htaccess && test -f dist-web/android.html
+          du -sh dist-web
+      - name: Fichiers de déploiement cPanel
+        run: |
+          # Copie limitée au dossier du sous-domaine : le site principal n'est jamais touché,
+          # et ni .git ni les fichiers de déploiement ne sont publiés
+          cat > dist-web/deploy.sh <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          DEST=/home/asebemna/public_html/app.asebem-nationale.ma
+          [ -d "$DEST" ] || { echo "Dossier du sous-domaine absent"; exit 1; }
+          cd "$(dirname "$0")"
+          rm -rf "$DEST/_expo" "$DEST/assets"
+          tar --exclude=./.git --exclude=./.cpanel.yml --exclude=./deploy.sh -cf - . | tar -xf - -C "$DEST"
+          echo "Espace membre déployé dans $DEST"
+          SH
+          sed -i 's/^          //' dist-web/deploy.sh
+          printf -- '---\ndeployment:\n  tasks:\n    - /bin/bash deploy.sh\n' > dist-web/.cpanel.yml
+          cat dist-web/.cpanel.yml dist-web/deploy.sh
+          ls -la dist-web
+      - name: Publier sur la branche web-dist
+        working-directory: mobile/dist-web
+        run: |
+          git init -q -b web-dist
+          git config user.name "Aubed-a11"
+          git config user.email "horticesedjroaubed@gmail.com"
+          git add -A
+          git commit -qm "Espace membre web ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" web-dist
+          echo "Publié : branche web-dist (${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"

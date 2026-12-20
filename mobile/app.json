@@ -63,6 +63,16 @@
       "eas": {
         "projectId": "3920583e-72a5-4a8b-922f-44fb8e50ccad"
       }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "ASEBEM",
+      "shortName": "ASEBEM",
+      "lang": "fr",
+      "themeColor": "#0A1626",
+      "backgroundColor": "#0A1626",
+      "description": "Espace membre de l'Association des Stagiaires et Étudiants Béninois au Maroc"
     }
   }
 }

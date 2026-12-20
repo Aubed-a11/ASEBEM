@@ -9,6 +9,7 @@ import { checkPassword, isValidCode, normalizeMatricule } from '../domain/auth';
 import { useSession } from '../state/session';
 import { useTheme } from '../theme/ThemeProvider';
 import { fonts, space } from '../theme/tokens';
+import { useLayout } from '../theme/layout';
 import { Banner, Button, Field, Header, Icon, Pill, Screen, Text } from '../components/ui';
 import { showError } from '../lib/hooks';
 import type { AuthScreen } from '../navigation/types';
@@ -62,6 +63,7 @@ function PasswordField({ value, onChange, label = 'Mot de passe', isNew, error }
 
 export function LoginScreen({ navigation }: AuthScreen<'Login'>) {
   const { p } = useTheme();
+  const { wide } = useLayout();
   const signIn = useSession((s) => s.signIn);
   const locked = useSession((s) => s.locked);
   const unlock = useSession((s) => s.unlockWithBiometrics);
@@ -94,15 +96,22 @@ export function LoginScreen({ navigation }: AuthScreen<'Login'>) {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
-        <View style={{ marginTop: 32, marginBottom: 32 }}>
-          <View style={{ flexDirection: 'row', gap: 6, marginBottom: 20 }}>
-            {[p.green, p.yellow, p.red].map((c) => <View key={c} style={{ width: 28, height: 6, borderRadius: 3, backgroundColor: c }} />)}
+        {wide ? (
+          <View style={{ marginTop: 40, marginBottom: 28 }}>
+            <Text variant="screenTitle">Connexion</Text>
+            <Text variant="body" color={p.text2} style={{ marginTop: 6 }}>Avec le matricule imprimé sur votre carte membre.</Text>
           </View>
-          <Text variant="hero">ASEBEM</Text>
-          <Text variant="body" color={p.text2} style={{ marginTop: 8 }}>
-            Stagiaires et étudiants béninois au Maroc. Connectez-vous avec votre matricule.
-          </Text>
-        </View>
+        ) : (
+          <View style={{ marginTop: 32, marginBottom: 32 }}>
+            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 20 }}>
+              {[p.green, p.yellow, p.red].map((c) => <View key={c} style={{ width: 28, height: 6, borderRadius: 3, backgroundColor: c }} />)}
+            </View>
+            <Text variant="hero">ASEBEM</Text>
+            <Text variant="body" color={p.text2} style={{ marginTop: 8 }}>
+              Stagiaires et étudiants béninois au Maroc. Connectez-vous avec votre matricule.
+            </Text>
+          </View>
+        )}
 
         {locked && (
           <Button title="Déverrouiller avec la biométrie" icon="unlock" variant="secondary" onPress={() => void unlock()} style={{ marginBottom: space.xl }} />

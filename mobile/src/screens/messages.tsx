@@ -173,7 +173,9 @@ export function ContactRequestsScreen({ navigation }: AppScreen<'ContactRequests
 
 export function AddContactScreen({ route, navigation }: AppScreen<'AddContact'>) {
   const { p } = useTheme();
-  const [mode, setMode] = useState<'qr' | 'matricule'>(route.params?.matricule !== undefined ? 'matricule' : 'qr');
+  // Dans le navigateur, pas de scan : saisie du matricule
+  const canScan = Platform.OS !== 'web';
+  const [mode, setMode] = useState<'qr' | 'matricule'>(route.params?.matricule !== undefined || !canScan ? 'matricule' : 'qr');
   const [matricule, setMatricule] = useState(route.params?.matricule ?? '');
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
@@ -198,7 +200,7 @@ export function AddContactScreen({ route, navigation }: AppScreen<'AddContact'>)
     <Screen>
       <Header title="Ajouter un contact" onBack={navigation.goBack} />
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: space.lg }}>
-        <Pill label="Scanner son QR" active={mode === 'qr'} onPress={() => setMode('qr')} />
+        {canScan && <Pill label="Scanner son QR" active={mode === 'qr'} onPress={() => setMode('qr')} />}
         <Pill label="Saisir son matricule" active={mode === 'matricule'} onPress={() => setMode('matricule')} />
       </View>
       {mode === 'qr' ? (

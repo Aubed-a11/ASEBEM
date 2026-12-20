@@ -1,3 +1,4 @@
+import './src/lib/webAlert'; // dans le navigateur : boîtes de dialogue à la place d'Alert
 import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';

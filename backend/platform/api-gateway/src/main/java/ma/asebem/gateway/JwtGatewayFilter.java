@@ -34,6 +34,8 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        // Requête de vérification CORS du navigateur : jamais de jeton, traitée par la configuration CORS
+        if (exchange.getRequest().getMethod() == org.springframework.http.HttpMethod.OPTIONS) return chain.filter(exchange);
         String path = exchange.getRequest().getURI().getPath();
         if (path.startsWith("/internal")) return reject(exchange, HttpStatus.NOT_FOUND, "not_found", "Ressource introuvable.");
         if (PUBLIC.stream().anyMatch(path::startsWith)) return chain.filter(exchange);

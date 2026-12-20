@@ -13,14 +13,17 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 @EnableWebSocket
 public class RealtimeConfiguration implements WebSocketConfigurer {
     private final RealtimeSocketHandler handler;
+    private final String[] origins;
 
-    public RealtimeConfiguration(RealtimeSocketHandler handler) {
+    public RealtimeConfiguration(RealtimeSocketHandler handler,
+            @org.springframework.beans.factory.annotation.Value("${asebem.realtime.allowed-origins:https://app.asebem-nationale.ma,https://app.asebem.ma,asebem://*,http://localhost:*}") String[] origins) {
         this.handler = handler;
+        this.origins = origins;
     }
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(handler, "/ws", "/ws/").setAllowedOriginPatterns("https://app.asebem.ma", "asebem://*", "http://localhost:*");
+        registry.addHandler(handler, "/ws", "/ws/").setAllowedOriginPatterns(origins); // espace membre web inclus
     }
 
     @Bean

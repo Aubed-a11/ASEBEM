@@ -7,10 +7,10 @@ import { Linking, Switch, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import * as SecureStore from 'expo-secure-store';
+import { storage } from '../lib/storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
-import * as ScreenCapture from 'expo-screen-capture';
+import { preventCapture } from '../lib/screenCapture';
 import QRCode from 'react-native-qrcode-svg';
 import { api, isDemo } from '../api';
 import { useSession } from '../state/session';
@@ -76,7 +76,7 @@ export function CardScreen({ navigation }: AppScreen<'Card'>) {
   const [showContact, setShowContact] = useState(false);
 
   useEffect(() => {
-    void SecureStore.getItemAsync(OFFLINE_QR_KEY).then((raw) => raw && setOffline(JSON.parse(raw)));
+    void storage.get(OFFLINE_QR_KEY).then((raw) => raw && setOffline(JSON.parse(raw)));
   }, []);
   const refresh = async () => {
     try {
@@ -84,7 +84,7 @@ export function CardScreen({ navigation }: AppScreen<'Card'>) {
       if (shouldRefreshOffline(offline, Date.now())) {
         const off = await api.getOfflineQr();
         setOffline(off);
-        await SecureStore.setItemAsync(OFFLINE_QR_KEY, JSON.stringify(off));
+        await storage.set(OFFLINE_QR_KEY, JSON.stringify(off));
       }
     } catch {
       /* hors ligne : on garde le jeton hors ligne signé, valable 24 h */
@@ -381,10 +381,7 @@ export function ListeningCellScreen({ navigation }: AppScreen<'ListeningCell'>) 
   const [urgent, setUrgent] = useState(false);
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
-  useEffect(() => {
-    void ScreenCapture.preventScreenCaptureAsync(); // capture d'écran bloquée sur cet écran (§18.1)
-    return () => void ScreenCapture.allowScreenCaptureAsync();
-  }, []);
+  useEffect(() => preventCapture(), []); // capture d'écran bloquée sur cet écran (§18.1)
   const submit = async () => {
     setLoading(true);
     try {

@@ -2,15 +2,18 @@
  * Navigation : barre du bas à 5 entrées (Accueil, Communauté, Assistant au centre, Jeux,
  * Profil). Aucune animation de transition (exigence de design).
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
-import { NavigationContainer, DefaultTheme, DarkTheme, type LinkingOptions } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef, type LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSession } from '../state/session';
 import { useTheme } from '../theme/ThemeProvider';
 import { fonts } from '../theme/tokens';
 import { Icon } from '../components/ui';
+import { useLayout } from '../theme/layout';
+import { Sidebar } from './Sidebar';
+import { AuthFrame } from './AuthFrame';
 import type { AppStackParams, AuthStackParams, TabParams } from './types';
 import { ActivateScreen, ForgotPasswordScreen, LoginScreen, RegisterScreen, TwoFactorScreen } from '../screens/auth';
 import { CharterScreen, EmergencyScreen, HomeScreen, NotificationsScreen } from '../screens/home';
@@ -27,10 +30,11 @@ const AuthStack = createNativeStackNavigator<AuthStackParams>();
 const AppStack = createNativeStackNavigator<AppStackParams>();
 const Tab = createBottomTabNavigator<TabParams>();
 const noAnim = { headerShown: false, animation: 'none' as const };
+const navRef = createNavigationContainerRef<AppStackParams>();
 
 /** Liens profonds : asebem://canal/rabat, https://app.asebem.ma/... (§6). */
 const linking: LinkingOptions<AppStackParams> = {
-  prefixes: ['asebem://', 'https://app.asebem.ma'],
+  prefixes: ['asebem://', 'https://app.asebem.ma', 'https://app.asebem-nationale.ma'],
   config: {
     screens: {
       Tabs: { screens: { Home: 'accueil', Community: 'communaute', AI: 'assistant', Games: 'jeux', Profile: 'profil' } } as never,
@@ -44,12 +48,14 @@ const linking: LinkingOptions<AppStackParams> = {
 
 function Tabs() {
   const { p } = useTheme();
+  const { wide } = useLayout();
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
         animation: 'none',
-        tabBarStyle: { backgroundColor: p.bgBar, borderTopColor: p.line, height: 64, paddingBottom: 8, paddingTop: 6 },
+        // Sur grand écran, la barre latérale remplace les onglets du bas
+        tabBarStyle: wide ? { display: 'none' } : { backgroundColor: p.bgBar, borderTopColor: p.line, height: 64, paddingBottom: 8, paddingTop: 6 },
         tabBarActiveTintColor: p.gold,
         tabBarInactiveTintColor: p.text3,
         tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 11 },
@@ -81,13 +87,22 @@ export function RootNavigator() {
   const me = useSession((s) => s.me);
   const locked = useSession((s) => s.locked);
   const needsCharter = useSession((s) => s.needsCharter());
+  const { wide } = useLayout();
+  const [current, setCurrent] = useState<string | undefined>();
   const base = mode === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = { ...base, colors: { ...base.colors, background: p.bg, card: p.bgBar, text: p.text, border: p.line, primary: p.gold } };
 
   return (
-    <NavigationContainer theme={navTheme} linking={me ? linking : undefined}>
+    <NavigationContainer
+      ref={navRef}
+      theme={navTheme}
+      linking={me ? linking : undefined}
+      documentTitle={{ formatter: (o, r) => (o?.title && o.title !== r?.name ? `${o.title} · ASEBEM` : 'ASEBEM') }}
+      onReady={() => setCurrent(navRef.getCurrentRoute()?.name)}
+      onStateChange={() => setCurrent(navRef.getCurrentRoute()?.name)}
+    >
       {!me || locked ? (
-        <AuthStack.Navigator screenOptions={noAnim}>
+        <AuthStack.Navigator screenOptions={noAnim} layout={({ children }) => <AuthFrame>{children}</AuthFrame>}>
           <AuthStack.Screen name="Login" component={LoginScreen} />
           <AuthStack.Screen name="TwoFactor" component={TwoFactorScreen} />
           <AuthStack.Screen name="Activate" component={ActivateScreen} />
@@ -100,6 +115,9 @@ export function RootNavigator() {
           <AppStack.Screen name="Charter" component={CharterScreen} initialParams={{ required: true }} />
         </AppStack.Navigator>
       ) : (
+        <View style={{ flex: 1, flexDirection: 'row', backgroundColor: p.bg }}>
+        {wide && <Sidebar navRef={navRef} current={current} />}
+        <View style={{ flex: 1 }}>
         <AppStack.Navigator screenOptions={noAnim}>
           <AppStack.Screen name="Tabs" component={Tabs} />
           <AppStack.Screen name="Charter" component={CharterScreen} />
@@ -129,6 +147,8 @@ export function RootNavigator() {
           <AppStack.Screen name="Leaderboard" component={LeaderboardScreen} />
           <AppStack.Screen name="Search" component={SearchScreen} />
         </AppStack.Navigator>
+        </View>
+        </View>
       )}
     </NavigationContainer>
   );

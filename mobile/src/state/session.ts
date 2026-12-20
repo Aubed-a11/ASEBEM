@@ -1,9 +1,9 @@
 /**
- * Session : jetons dans le coffre sécurisé (Keychain / Keystore), profil, état du membre.
+ * Session : jetons dans le coffre sécurisé (Keychain / Keystore ; localStorage sur le web), profil, état du membre.
  * La biométrie ne fait que débloquer le jeton stocké (§7) : aucun secret n'est dérivé d'elle.
  */
-import * as SecureStore from 'expo-secure-store';
-import * as LocalAuthentication from 'expo-local-authentication';
+import { storage } from '../lib/storage';
+import { biometrics } from '../lib/biometrics';
 import { create } from 'zustand';
 import { api, type Me, type MembershipOverview, type Tokens } from '../api';
 import { capabilitiesFor, type Capability } from '../domain/membership';
@@ -47,9 +47,9 @@ export const useSession = create<SessionState>((set, get) => ({
 
   async bootstrap() {
     const [raw, bio, theme] = await Promise.all([
-      SecureStore.getItemAsync(TOKENS_KEY),
-      SecureStore.getItemAsync(BIOMETRIC_KEY),
-      SecureStore.getItemAsync(THEME_KEY),
+      storage.get(TOKENS_KEY),
+      storage.get(BIOMETRIC_KEY),
+      storage.get(THEME_KEY),
     ]);
     const biometricEnabled = bio === '1';
     set({ biometricEnabled, theme: theme === 'light' ? 'light' : 'dark' });
@@ -69,7 +69,7 @@ export const useSession = create<SessionState>((set, get) => ({
   },
 
   async signIn(tokens) {
-    await SecureStore.setItemAsync(TOKENS_KEY, JSON.stringify(tokens));
+    await storage.set(TOKENS_KEY, JSON.stringify(tokens));
     api.setTokens(tokens);
     set({ tokens, locked: false });
     await get().refreshMe();
@@ -82,12 +82,7 @@ export const useSession = create<SessionState>((set, get) => ({
   },
 
   async unlockWithBiometrics() {
-    const res = await LocalAuthentication.authenticateAsync({
-      promptMessage: 'Déverrouiller ASEBEM',
-      cancelLabel: 'Utiliser mon mot de passe',
-      disableDeviceFallback: false,
-    });
-    if (!res.success) return false;
+    if (!(await biometrics.authenticate('Déverrouiller ASEBEM'))) return false;
     const { tokens } = get();
     if (!tokens) return false;
     api.setTokens(tokens);
@@ -104,15 +99,14 @@ export const useSession = create<SessionState>((set, get) => ({
 
   async setBiometric(enabled) {
     if (enabled) {
-      const ok = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
-      if (!ok) throw new Error('Aucune empreinte ou reconnaissance faciale configurée sur ce téléphone.');
+      if (!(await biometrics.available())) throw new Error('Aucune empreinte ou reconnaissance faciale configurée sur ce téléphone.');
     }
-    await SecureStore.setItemAsync(BIOMETRIC_KEY, enabled ? '1' : '0');
+    await storage.set(BIOMETRIC_KEY, enabled ? '1' : '0');
     set({ biometricEnabled: enabled });
   },
 
   async setTheme(t) {
-    await SecureStore.setItemAsync(THEME_KEY, t);
+    await storage.set(THEME_KEY, t);
     set({ theme: t });
   },
 
@@ -120,7 +114,7 @@ export const useSession = create<SessionState>((set, get) => ({
     await unregisterPushToken(); // avant la révocation du jeton d'accès
     const { tokens } = get();
     if (tokens) await api.logout(tokens.refresh).catch(() => undefined);
-    await SecureStore.deleteItemAsync(TOKENS_KEY);
+    await storage.remove(TOKENS_KEY);
     api.setTokens(null);
     set({ tokens: null, me: null, membership: null, locked: false });
   },
