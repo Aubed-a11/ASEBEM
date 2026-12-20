@@ -3,12 +3,15 @@ package ma.asebem.common.security;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Sécurité commune à tous les services. Les filtres sont déclarés comme beans : Spring Boot
+ * les enregistre automatiquement, dans l'ordre donné par leur méthode getOrder().
+ */
 @Configuration
 public class SecurityConfiguration implements WebMvcConfigurer {
     @Bean
@@ -17,20 +20,14 @@ public class SecurityConfiguration implements WebMvcConfigurer {
     }
 
     @Bean
-    FilterRegistrationBean<JwtAuthFilter> jwtFilter(JwtService jwt, @Value("${asebem.security.public-paths:}") String publicPaths) {
+    JwtAuthFilter jwtAuthFilter(JwtService jwt, @Value("${asebem.security.public-paths:}") String publicPaths) {
         List<String> prefixes = Arrays.stream(publicPaths.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
-        FilterRegistrationBean<JwtAuthFilter> bean = new FilterRegistrationBean<>(new JwtAuthFilter(jwt, prefixes));
-        bean.addUrlPatterns("/api/*");
-        bean.setOrder(1);
-        return bean;
+        return new JwtAuthFilter(jwt, prefixes);
     }
 
     @Bean
-    FilterRegistrationBean<InternalTokenFilter> internalFilter(@Value("${asebem.internal.token}") String token) {
-        FilterRegistrationBean<InternalTokenFilter> bean = new FilterRegistrationBean<>(new InternalTokenFilter(token));
-        bean.addUrlPatterns("/internal/*");
-        bean.setOrder(0);
-        return bean;
+    InternalTokenFilter internalTokenFilter(@Value("${asebem.internal.token}") String token) {
+        return new InternalTokenFilter(token);
     }
 
     @Bean

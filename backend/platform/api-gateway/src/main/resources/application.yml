@@ -9,56 +9,58 @@ spring:
       port: 6379
   cloud:
     gateway:
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowed-origin-patterns: "https://app.asebem.ma,http://localhost:*"
-            allowed-methods: GET,POST,PATCH,DELETE,OPTIONS
-            allowed-headers: "*"
-      default-filters:
-        - name: CircuitBreaker
-          args:
-            name: defaultBreaker
-      routes:
-        # Connexion, codes et inscription : limite de débit par adresse IP (§15.6)
-        - id: identity-auth
-          uri: lb://identity-service
-          predicates:
-            - Path=/api/v1/auth/login/**,/api/v1/auth/2fa/**,/api/v1/auth/activate/**,/api/v1/auth/register/**,/api/v1/auth/password/**
-          filters:
-            - name: RequestRateLimiter
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origin-patterns: "https://app.asebem.ma,http://localhost:*"
+                allowed-methods: GET,POST,PATCH,DELETE,OPTIONS
+                allowed-headers: "*"
+          default-filters:
+            - name: CircuitBreaker
               args:
-                redis-rate-limiter.replenishRate: 2
-                redis-rate-limiter.burstCapacity: 20
-                key-resolver: "#{@ipKeyResolver}"
-        - id: identity
-          uri: lb://identity-service
-          predicates:
-            - Path=/api/v1/auth/**,/api/v1/charter/**,/api/v1/realtime/**
-        - id: member
-          uri: lb://member-service
-          predicates:
-            - Path=/api/v1/media/**,/api/v1/members/**,/api/v1/memberships/**,/api/v1/products/**,/api/v1/payments/**,/api/v1/receipts/**,/api/v1/member-cards/**,/api/v1/bureau/payments/**
-        - id: social
-          uri: lb://social-service
-          predicates:
-            - Path=/api/v1/channels/**,/api/v1/messages/**,/api/v1/polls/**,/api/v1/conversations/**,/api/v1/contacts/**,/api/v1/blocks/**,/api/v1/feed/**,/api/v1/posts/**,/api/v1/stories/**
-        - id: social-ws
-          uri: lb:ws://social-service
-          predicates:
-            - Path=/ws/**
-        - id: moderation
-          uri: lb://moderation-service
-          predicates:
-            - Path=/api/v1/reports/**,/api/v1/moderation/**
-        - id: assistant
-          uri: lb://assistant-service
-          predicates:
-            - Path=/api/v1/ai/**
-        - id: games
-          uri: lb://games-service
-          predicates:
-            - Path=/api/v1/games/**,/api/v1/leaderboards/**,/api/v1/points/**,/api/v1/badges/**,/api/v1/bureau/games/**
+                name: defaultBreaker
+          routes:
+            # Connexion, codes et inscription : limite de débit par adresse IP (§15.6)
+            - id: identity-auth
+              uri: lb://identity-service
+              predicates:
+                - Path=/api/v1/auth/login/**,/api/v1/auth/2fa/**,/api/v1/auth/activate/**,/api/v1/auth/register/**,/api/v1/auth/password/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 2
+                    redis-rate-limiter.burstCapacity: 20
+                    key-resolver: "#{@ipKeyResolver}"
+            - id: identity
+              uri: lb://identity-service
+              predicates:
+                - Path=/api/v1/auth/**,/api/v1/charter/**,/api/v1/realtime/**
+            - id: member
+              uri: lb://member-service
+              predicates:
+                - Path=/api/v1/media/**,/api/v1/members/**,/api/v1/memberships/**,/api/v1/products/**,/api/v1/payments/**,/api/v1/receipts/**,/api/v1/member-cards/**,/api/v1/bureau/payments/**
+            - id: social
+              uri: lb://social-service
+              predicates:
+                - Path=/api/v1/channels/**,/api/v1/messages/**,/api/v1/polls/**,/api/v1/conversations/**,/api/v1/contacts/**,/api/v1/blocks/**,/api/v1/feed/**,/api/v1/posts/**,/api/v1/stories/**
+            - id: social-ws
+              uri: lb:ws://social-service
+              predicates:
+                - Path=/ws/**
+            - id: moderation
+              uri: lb://moderation-service
+              predicates:
+                - Path=/api/v1/reports/**,/api/v1/moderation/**
+            - id: assistant
+              uri: lb://assistant-service
+              predicates:
+                - Path=/api/v1/ai/**
+            - id: games
+              uri: lb://games-service
+              predicates:
+                - Path=/api/v1/games/**,/api/v1/leaderboards/**,/api/v1/points/**,/api/v1/badges/**,/api/v1/bureau/games/**
 eureka:
   client:
     service-url:

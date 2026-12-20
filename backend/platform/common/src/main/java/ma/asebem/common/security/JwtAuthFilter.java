@@ -6,13 +6,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import org.springframework.core.Ordered;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Défense en profondeur : chaque service revérifie le jeton, même derrière la passerelle.
  * Les routes publiques (connexion, santé, métriques, webhooks signés) sont exemptées.
  */
-public class JwtAuthFilter extends OncePerRequestFilter {
+public class JwtAuthFilter extends OncePerRequestFilter implements Ordered {
     public static final String ATTR = "asebem.currentUser";
     private final JwtService jwt;
     private final List<String> publicPrefixes;
@@ -25,6 +26,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
+        if (!path.startsWith("/api/")) return true; // seules les routes /api/ exigent un jeton
         return path.startsWith("/actuator") || path.startsWith("/v3/api-docs") || path.startsWith("/swagger-ui")
             || path.startsWith("/internal/") || publicPrefixes.stream().anyMatch(path::startsWith);
     }
@@ -43,6 +45,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
         chain.doFilter(req, res);
+    }
+
+    @Override
+    public int getOrder() {
+        return Ordered.HIGHEST_PRECEDENCE + 20;
     }
 
     private void unauthorized(HttpServletResponse res) throws IOException {
