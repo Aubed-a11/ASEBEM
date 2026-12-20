@@ -146,10 +146,10 @@ public class MembershipFacade {
             .filter(p -> p.getStatus() == PaymentStatus.INITIATED)
             .toList();
         if (list.isEmpty()) return; // notification déjà traitée (idempotence)
-        for (PaymentEntity p : list) {
-            if (!gateway.confirmPaid(providerRef, p.getAmount())) throw BusinessException.badRequest("not_confirmed", "Paiement non confirmé par le prestataire.");
-            validate(p, null, providerRef + "-" + p.getProduct().name().charAt(0));
-        }
+        // Le prestataire a encaissé le total de l'opération (adhésion et cotisation ensemble)
+        BigDecimal total = list.stream().map(PaymentEntity::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (!gateway.confirmPaid(providerRef, total)) throw BusinessException.badRequest("not_confirmed", "Paiement non confirmé par le prestataire.");
+        for (PaymentEntity p : list) validate(p, null, providerRef + "-" + p.getProduct().name().charAt(0));
     }
 
     @Transactional

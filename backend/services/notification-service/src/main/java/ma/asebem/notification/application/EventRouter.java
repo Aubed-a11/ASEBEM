@@ -51,7 +51,7 @@ public class EventRouter {
             case Topics.PAYMENT_REJECTED -> out.add(new Notification(Channel.PUSH, (String) p.get("userId"), "payment.rejected", p, false));
             case Topics.THREAT_ALERT -> {
                 out.add(new Notification(Channel.EMAIL, alertEmail, "threat", p, true));
-                out.add(new Notification(Channel.PUSH, "moderator-on-call", "threat", p, true));
+                out.add(new Notification(Channel.PUSH, "topic:moderateurs", "threat", p, true));
             }
             case Topics.CONTACT_REQUESTED -> out.add(new Notification(Channel.PUSH, (String) p.get("toUserId"), "contact", Map.of("body", p.get("fromName") + " souhaite vous ajouter en contact."), false));
             default -> { }
