@@ -55,7 +55,11 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21, cache: maven }
+      - name: Version d'API Docker pour Testcontainers
+        run: echo "api.version=1.44" > ~/.docker-java.properties
       - run: mvn -B -ntp verify
+        env:
+          DOCKER_API_VERSION: "1.44"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,8 +74,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - name: Résoudre les dépendances Maven (cache local pour Trivy)
+        run: mvn -B -ntp -q -f backend/pom.xml dependency:resolve
       - name: Analyse des vulnérabilités (Trivy)
-        run: docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+        run: docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
       - name: Recherche de secrets (Gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env:
