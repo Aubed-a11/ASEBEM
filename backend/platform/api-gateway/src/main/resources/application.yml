@@ -74,3 +74,16 @@ management:
 asebem:
   jwt:
     secret: ${JWT_SECRET:dev-secret-a-changer-en-production-32c}
+# Le disjoncteur de la passerelle coupe par défaut après 1 s : trop court pour le hachage
+# Argon2 et les appels OpenFeign enchaînés à l'inscription.
+resilience4j:
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 10s
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 50
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
