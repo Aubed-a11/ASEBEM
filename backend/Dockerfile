@@ -14,5 +14,5 @@ WORKDIR /app
 COPY --from=build /src/${MODULE}/target/*.jar app.jar
 USER asebem
 EXPOSE 8080
-HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD wget -qO- http://localhost:${SERVER_PORT:-8080}/actuator/health || exit 1
+HEALTHCHECK --interval=15s --timeout=3s --start-period=180s --retries=8 CMD wget -qO- http://localhost:${SERVER_PORT:-8080}/actuator/health || exit 1
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+UseZGC", "-jar", "app.jar"]
