@@ -81,7 +81,7 @@ jobs:
       - name: Analyse des vulnérabilités (Trivy)
         run: docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
       - name: Recherche de secrets (Gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
