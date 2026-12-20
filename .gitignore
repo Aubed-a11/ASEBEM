@@ -15,3 +15,7 @@ coverage/
 
 # Fichiers de configuration Firebase : fournis par les secrets EAS, jamais versionnés
 mobile/firebase/
+
+# Identifiants des prestataires et comptes de service
+infra/scripts/secrets.env
+*service-account*.json
