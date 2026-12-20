@@ -48,7 +48,7 @@
     <jackson-bom.version>2.21.7</jackson-bom.version>
     <!-- Correctifs de sécurité des dépendances transitives (rapport Trivy) -->
     <netty.version>4.1.137.Final</netty.version>
-    <tomcat.version>10.1.58</tomcat.version>
+    <tomcat.version>10.1.56</tomcat.version>
     <postgresql.version>42.7.12</postgresql.version>
     <httpcore5.version>5.4.3</httpcore5.version>
     <freemarker.version>2.3.35</freemarker.version>
@@ -65,7 +65,7 @@
       <dependency><groupId>commons-fileupload</groupId><artifactId>commons-fileupload</artifactId><version>1.6.0</version></dependency>
       <dependency><groupId>org.xerial.snappy</groupId><artifactId>snappy-java</artifactId><version>1.1.10.9</version></dependency>
       <dependency><groupId>at.yawk.lz4</groupId><artifactId>lz4-java</artifactId><version>1.11.4</version></dependency>
-      <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>1.85</version></dependency>
+      <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>1.84</version></dependency>
       <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
