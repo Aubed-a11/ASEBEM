@@ -38,6 +38,10 @@ jobs:
           grep -q '"package_name": *"ma.asebem.app"' firebase/google-services.json \
             || { echo "::error::Ce google-services.json ne correspond pas à ma.asebem.app"; exit 1; }
       - run: npm install --no-audit --no-fund
+      - name: Diagnostic Expo (versions des dépendances)
+        run: npx expo-doctor || true
+      - name: Vérifier que le bundle JavaScript se construit
+        run: npx expo export --platform android --output-dir /tmp/bundle-android
       - name: Transmettre google-services.json au serveur de build (variable fichier secrète)
         env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
         run: |
