@@ -8,7 +8,7 @@ import java.util.UUID;
 public final class Entities {
     private Entities() {}
 
-    @Entity
+    @Entity(name = "UserEntity")
     @Table(name = "app_user")
     public static class UserEntity {
         @Id public UUID id;
@@ -30,7 +30,7 @@ public final class Entities {
         }
     }
 
-    @Entity
+    @Entity(name = "CodeEntity")
     @Table(name = "verification_code")
     public static class CodeEntity {
         @Id public UUID id = UUID.randomUUID();
@@ -43,7 +43,7 @@ public final class Entities {
         @Column(name = "used_at") public Instant usedAt;
     }
 
-    @Entity
+    @Entity(name = "RefreshTokenEntity")
     @Table(name = "refresh_token")
     public static class RefreshTokenEntity {
         @Id public UUID id = UUID.randomUUID();
@@ -55,7 +55,7 @@ public final class Entities {
         @Column(name = "created_at", nullable = false) public Instant createdAt = Instant.now();
     }
 
-    @Entity
+    @Entity(name = "PendingRegistrationEntity")
     @Table(name = "pending_registration")
     public static class PendingRegistrationEntity {
         @Id public UUID id = UUID.randomUUID();
@@ -64,7 +64,7 @@ public final class Entities {
         @Column(name = "created_at", nullable = false) public Instant createdAt = Instant.now();
     }
 
-    @Entity
+    @Entity(name = "CharterEntity")
     @Table(name = "charter_version")
     public static class CharterEntity {
         @Id public int version;

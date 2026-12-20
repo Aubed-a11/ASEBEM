@@ -7,7 +7,7 @@ import java.util.UUID;
 public final class Entities {
     private Entities() {}
 
-    @Entity @Table(name = "banned_term")
+    @Entity(name = "BannedTermEntity") @Table(name = "banned_term")
     public static class BannedTermEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(nullable = false, unique = true) public String term;
@@ -15,7 +15,7 @@ public final class Entities {
         @Column(nullable = false) public String action;
     }
 
-    @Entity @Table(name = "report", uniqueConstraints = @UniqueConstraint(columnNames = {"target_id", "reporter_id"}))
+    @Entity(name = "ReportEntity") @Table(name = "report", uniqueConstraints = @UniqueConstraint(columnNames = {"target_id", "reporter_id"}))
     public static class ReportEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(name = "target_type", nullable = false) public String targetType;
@@ -32,7 +32,7 @@ public final class Entities {
     }
 
     /** Journal des décisions (motif obligatoire), conservé et exportable. */
-    @Entity @Table(name = "moderation_action")
+    @Entity(name = "ActionEntity") @Table(name = "moderation_action")
     public static class ActionEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(name = "report_id") public UUID reportId;

@@ -9,7 +9,7 @@ public final class Entities {
     private Entities() {}
 
     /** Grand livre des points : chaque gain est une ligne (source, motif, saison), jamais modifiée. */
-    @Entity @Table(name = "points_ledger")
+    @Entity(name = "PointsEntity") @Table(name = "points_ledger")
     public static class PointsEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(name = "user_id", nullable = false) public UUID userId;
@@ -22,7 +22,7 @@ public final class Entities {
         @Column(name = "created_at", nullable = false) public Instant createdAt = Instant.now();
     }
 
-    @Entity @Table(name = "quiz_question")
+    @Entity(name = "QuestionEntity") @Table(name = "quiz_question")
     public static class QuestionEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(nullable = false) public String text;
@@ -32,7 +32,7 @@ public final class Entities {
         public String explanation;
     }
 
-    @Entity @Table(name = "quiz_session", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "day"}))
+    @Entity(name = "QuizSessionEntity") @Table(name = "quiz_session", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "day"}))
     public static class QuizSessionEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(name = "user_id", nullable = false) public UUID userId;
@@ -44,7 +44,7 @@ public final class Entities {
         @Column(name = "current_started_at") public Instant currentStartedAt;
     }
 
-    @Entity @Table(name = "adji_game")
+    @Entity(name = "AdjiGameEntity") @Table(name = "adji_game")
     public static class AdjiGameEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(name = "player0", nullable = false) public UUID player0;
@@ -55,7 +55,7 @@ public final class Entities {
         @Column(name = "created_at", nullable = false) public Instant createdAt = Instant.now();
     }
 
-    @Entity @Table(name = "football_match")
+    @Entity(name = "MatchEntity") @Table(name = "football_match")
     public static class MatchEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(nullable = false) public String home;
@@ -65,7 +65,7 @@ public final class Entities {
         @Column(name = "away_score") public Integer awayScore;
     }
 
-    @Entity @Table(name = "prediction", uniqueConstraints = @UniqueConstraint(columnNames = {"match_id", "user_id"}))
+    @Entity(name = "PredictionEntity") @Table(name = "prediction", uniqueConstraints = @UniqueConstraint(columnNames = {"match_id", "user_id"}))
     public static class PredictionEntity {
         @Id public UUID id = UUID.randomUUID();
         @Column(name = "match_id", nullable = false) public UUID matchId;
