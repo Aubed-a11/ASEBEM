@@ -38,6 +38,11 @@ jobs:
           grep -q '"package_name": *"ma.asebem.app"' firebase/google-services.json \
             || { echo "::error::Ce google-services.json ne correspond pas à ma.asebem.app"; exit 1; }
       - run: npm install --no-audit --no-fund
+      - name: Transmettre google-services.json au serveur de build (variable fichier secrète)
+        env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
+        run: |
+          npx eas-cli@latest env:create --environment "${{ inputs.profile }}" --name GOOGLE_SERVICES_JSON \
+            --type file --value firebase/google-services.json --visibility secret --force --non-interactive
       - name: Build Android sur les serveurs Expo
         env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
         run: |
