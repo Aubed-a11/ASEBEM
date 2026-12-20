@@ -1,0 +1,4 @@
+# Faux positif vérifié : mot de passe de test aléatoire, écrit en dur dans une ancienne version des
+# tests de bout en bout puis remplacé par un mot de passe généré à l'exécution. Il n'a jamais été un
+# vrai secret. Exclusion limitée à cette empreinte précise (commit, fichier, règle, ligne).
+5b5d778d716e04d2f1532e147e36a5076277b445:backend/e2e-tests/src/test/java/ma/asebem/e2e/MemberJourneyE2ETest.java:generic-api-key:38
