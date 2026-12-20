@@ -67,7 +67,7 @@ export function Sidebar({ navRef, current }: { navRef: NavigationContainerRefWit
         onPress={() => go(it.target)}
         accessibilityRole="link"
         accessibilityState={{ selected: active }}
-        style={({ hovered }: { hovered?: boolean }) => ({
+        style={({ hovered }: { pressed: boolean; hovered?: boolean }) => ({
           flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 46, paddingHorizontal: 14, borderRadius: 14,
           backgroundColor: active ? p.surface2 : hovered ? p.surface : 'transparent',
         })}
