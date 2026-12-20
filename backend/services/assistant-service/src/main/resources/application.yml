@@ -73,3 +73,6 @@ asebem:
     base-url: ${AI_BASE_URL:}
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:}
+    embeddings:
+      enabled: ${AI_EMBEDDINGS_ENABLED:false}
+      model: ${AI_EMBEDDINGS_MODEL:}

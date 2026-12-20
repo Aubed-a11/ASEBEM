@@ -56,6 +56,18 @@ asebem:
   payments:
     sandbox-url: ${PAYMENT_SANDBOX_URL:https://paiement.sandbox.asebem.ma}
     webhook-secret: ${PAYMENT_WEBHOOK_SECRET:dev-webhook-secret}
+    # Prestataires réels (§22) : passer mode à http et renseigner l'URL et les clés
+    providers:
+      mobile-money:
+        mode: ${MOBILE_MONEY_MODE:sandbox}
+        base-url: ${MOBILE_MONEY_BASE_URL:}
+        api-key: ${MOBILE_MONEY_API_KEY:}
+        webhook-secret: ${MOBILE_MONEY_WEBHOOK_SECRET:}
+      card:
+        mode: ${CARD_MODE:sandbox}
+        base-url: ${CARD_BASE_URL:}
+        api-key: ${CARD_API_KEY:}
+        webhook-secret: ${CARD_WEBHOOK_SECRET:}
   membership:
     period-mode: ${MEMBERSHIP_PERIOD_MODE:fixed}
     fixed-start-month: 10
@@ -63,3 +75,12 @@ asebem:
   prices:
     adhesion: 200.00
     cotisation: 100.00
+  # Stockage objet privé (§3) : sandbox par défaut, s3 dès que l'hébergeur est choisi
+  storage:
+    mode: ${STORAGE_MODE:sandbox}
+    endpoint: ${S3_ENDPOINT:}
+    region: ${S3_REGION:eu-west-3}
+    bucket: ${S3_BUCKET:}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+    path-style: ${S3_PATH_STYLE:true}

@@ -73,3 +73,7 @@ asebem:
     token: ${INTERNAL_TOKEN:dev-internal-token}
   security:
     public-paths: /none
+  # Firebase Cloud Messaging (§3) : identifiant du projet et compte de service de l'association
+  fcm:
+    project-id: ${FCM_PROJECT_ID:}
+    service-account-json: ${FCM_SERVICE_ACCOUNT_JSON:}

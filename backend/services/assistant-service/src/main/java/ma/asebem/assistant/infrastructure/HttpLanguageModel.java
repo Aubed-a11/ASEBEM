@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import ma.asebem.assistant.domain.LanguageModel;
 import ma.asebem.assistant.domain.Passage;
+import java.time.Duration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -16,7 +18,10 @@ public class HttpLanguageModel implements LanguageModel {
     private final String model;
 
     public HttpLanguageModel(String baseUrl, String apiKey, String model) {
-        this.client = RestClient.builder().baseUrl(baseUrl).defaultHeader("Authorization", "Bearer " + apiKey).build();
+        SimpleClientHttpRequestFactory f = new SimpleClientHttpRequestFactory();
+        f.setConnectTimeout(Duration.ofSeconds(5));
+        f.setReadTimeout(Duration.ofSeconds(45));
+        this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(f).defaultHeader("Authorization", "Bearer " + apiKey).build();
         this.model = model;
     }
 

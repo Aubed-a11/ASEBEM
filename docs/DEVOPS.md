@@ -44,3 +44,20 @@ Alertes (`infra/prometheus/alerts.yml`) : service indisponible plus de 2 minutes
 | `EXPO_TOKEN` | Builds Android et iOS avec EAS |
 
 Les secrets applicatifs (`JWT_SECRET`, `INTERNAL_TOKEN`, `CARD_SECRET`, `DB_PASSWORD`, `PAYMENT_WEBHOOK_SECRET`) vont dans le coffre de secrets du cluster, jamais dans le dépôt.
+
+## Brancher les services externes
+
+Chaque connecteur garde un mode démo par défaut. Le passage au service réel se fait par variables d'environnement, sans changer de code.
+
+| Service | Service backend | Variables à renseigner |
+|---|---|---|
+| Paiement Mobile Money | `member-service` (`HttpPaymentGateway`) | `MOBILE_MONEY_MODE=http`, `MOBILE_MONEY_BASE_URL`, `MOBILE_MONEY_API_KEY`, `MOBILE_MONEY_WEBHOOK_SECRET` |
+| Paiement par carte | `member-service` (`HttpPaymentGateway`) | `CARD_MODE=http`, `CARD_BASE_URL`, `CARD_API_KEY`, `CARD_WEBHOOK_SECRET` |
+| Stockage des fichiers | `member-service` (`S3FileStorage`) | `STORAGE_MODE=s3`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` |
+| Notifications push | `notification-service` (`FcmPushSender`) | `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON` |
+| Assistant | `assistant-service` (`HttpLanguageModel`) | `AI_PROVIDER=http`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` |
+| Recherche vectorielle | `assistant-service` (`HttpEmbeddings`) | `AI_EMBEDDINGS_ENABLED=true`, `AI_EMBEDDINGS_MODEL` |
+
+Pour le paiement, les chemins et les noms de champs du prestataire retenu se règlent aussi par configuration (`create-path`, `verify-path`, `checkout-url-field`, `status-field`, `amount-field`, `paid-value`). Le montant confirmé par le prestataire doit être exactement le total attendu ; sinon, rien n'est validé.
+
+Pour les notifications push, l'application enregistre le jeton du téléphone sur `POST /api/v1/devices/push-token`. Les alertes de menace partent sur le sujet Firebase `moderateurs`.

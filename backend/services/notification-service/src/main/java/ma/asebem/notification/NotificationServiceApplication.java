@@ -4,7 +4,10 @@ import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Map;
 import ma.asebem.notification.application.SenderFactory;
 import ma.asebem.notification.domain.Notification;
+import ma.asebem.notification.application.NotificationSender;
+import ma.asebem.notification.infrastructure.DeviceTokens.DeviceTokenRepository;
 import ma.asebem.notification.infrastructure.EmailSender;
+import ma.asebem.notification.infrastructure.FcmPushSender;
 import ma.asebem.notification.infrastructure.PushSender;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
@@ -26,11 +29,17 @@ public class NotificationServiceApplication {
         SpringApplication.run(NotificationServiceApplication.class, args);
     }
 
+    /** Push réel par Firebase dès que le compte de service est fourni, journal sinon. */
     @Bean
-    SenderFactory senderFactory(JavaMailSender mail, @Value("${asebem.mail.from:ne-pas-repondre@asebem.ma}") String from, MeterRegistry metrics) {
+    SenderFactory senderFactory(JavaMailSender mail, @Value("${asebem.mail.from:ne-pas-repondre@asebem.ma}") String from, MeterRegistry metrics,
+                                DeviceTokenRepository tokens, @Value("${asebem.fcm.project-id:}") String fcmProject,
+                                @Value("${asebem.fcm.service-account-json:}") String fcmAccount) {
+        NotificationSender push = fcmProject.isBlank() || fcmAccount.isBlank()
+            ? new PushSender(metrics)
+            : new FcmPushSender(fcmProject, fcmAccount, tokens, metrics);
         return new SenderFactory(Map.of(
             Notification.Channel.EMAIL, new EmailSender(mail, from, metrics),
-            Notification.Channel.PUSH, new PushSender(metrics)));
+            Notification.Channel.PUSH, push));
     }
 
     /** 3 tentatives espacées d'une seconde, puis publication dans le sujet .DLT. */

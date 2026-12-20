@@ -53,6 +53,10 @@ spring:
               uri: lb://moderation-service
               predicates:
                 - Path=/api/v1/reports/**,/api/v1/moderation/**
+            - id: notification
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/v1/devices/**
             - id: assistant
               uri: lb://assistant-service
               predicates:
