@@ -25,7 +25,7 @@ jobs:
         module: [platform/discovery-server, platform/api-gateway, services/identity-service, services/member-service, services/social-service,
                  services/moderation-service, services/notification-service, services/assistant-service, services/games-service]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
@@ -44,7 +44,7 @@ jobs:
     needs: release-images
     environment: ${{ github.event.inputs.environment || 'production' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Vérifier la configuration du cluster
         id: kube
         run: echo "ready=${{ secrets.KUBECONFIG_B64 != '' }}" >> "$GITHUB_OUTPUT"
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: mobile } }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - id: expo
