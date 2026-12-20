@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }
       - name: Vérifier les secrets
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -40,7 +40,11 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Relier le projet Expo
         env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
-        run: npx eas-cli@latest init --non-interactive --force
+        run: |
+          npx eas-cli@latest init --non-interactive --force
+          # Identifiant du projet Expo, à reporter dans app.json pour les builds suivants
+          node -e "const c=require('./app.json');console.log('projectId', c.expo?.extra?.eas?.projectId ?? 'voir app.config')" || true
+          npx eas-cli@latest project:info || true
       - name: Build Android sur les serveurs Expo
         env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
         run: |
