@@ -35,7 +35,8 @@ class MemberJourneyE2ETest {
     static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     static final ObjectMapper JSON = new ObjectMapper();
     static final String EMAIL = "e2e-" + UUID.randomUUID().toString().substring(0, 8) + "@exemple.ma";
-    static final String PASSWORD = "Soleil-de-Cotonou-2027";
+    // Mot de passe généré à chaque exécution : aucun secret écrit dans le dépôt
+    static final String PASSWORD = "E2e-" + UUID.randomUUID();
     static String access;
 
     record Reply(int status, JsonNode body) {}
