@@ -44,7 +44,8 @@ public class HttpPaymentGateway implements PaymentProviderGateway {
     @SuppressWarnings("unchecked")
     public String initiate(String merchantReference, BigDecimal amount, String description) {
         Map<String, Object> res = client.post().uri(s.createPath())
-            .body(Map.of("reference", merchantReference, "amount", amount, "currency", "MAD", "description", description, "returnUrl", s.returnUrl()))
+            // Montant en texte à deux décimales : un nombre JSON perdrait l'échelle (300.00 deviendrait 300.0)
+            .body(Map.of("reference", merchantReference, "amount", amount.setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString(), "currency", "MAD", "description", description, "returnUrl", s.returnUrl()))
             .retrieve().body(Map.class);
         Object url = res == null ? null : res.get(s.checkoutUrlField());
         if (url == null) throw new IllegalStateException("Le prestataire " + s.name() + " n'a pas renvoyé d'URL de paiement");
