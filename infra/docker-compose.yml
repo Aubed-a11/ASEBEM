@@ -117,7 +117,15 @@ services:
   notification:
     <<: *service
     build: { context: ../backend, args: { MODULE: services/notification-service } }
-    environment: { <<: *env, SERVER_PORT: 8085, DB_URL: "jdbc:postgresql://postgres:5432/notification", SMTP_HOST: mailhog, SMTP_PORT: 1025 }
+    environment:
+      <<: *env
+      SERVER_PORT: 8085
+      DB_URL: "jdbc:postgresql://postgres:5432/notification"
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      # Vides par défaut : le push reste en mode journal tant que Firebase n'est pas fourni
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
 
   assistant:
     <<: *service

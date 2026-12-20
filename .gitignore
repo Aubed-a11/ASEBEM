@@ -19,3 +19,7 @@ mobile/firebase/
 # Identifiants des prestataires et comptes de service
 infra/scripts/secrets.env
 *service-account*.json
+
+# Recette Codespaces
+.recette-secrets.env
+.recette-url
