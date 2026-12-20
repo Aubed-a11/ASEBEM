@@ -20,16 +20,21 @@ spring:
           args:
             name: defaultBreaker
       routes:
-        - id: identity
+        # Connexion, codes et inscription : limite de débit par adresse IP (§15.6)
+        - id: identity-auth
           uri: lb://identity-service
           predicates:
-            - Path=/api/v1/auth/**,/api/v1/charter/**,/api/v1/realtime/**
+            - Path=/api/v1/auth/login/**,/api/v1/auth/2fa/**,/api/v1/auth/activate/**,/api/v1/auth/register/**,/api/v1/auth/password/**
           filters:
             - name: RequestRateLimiter
               args:
                 redis-rate-limiter.replenishRate: 2
                 redis-rate-limiter.burstCapacity: 20
                 key-resolver: "#{@ipKeyResolver}"
+        - id: identity
+          uri: lb://identity-service
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/charter/**,/api/v1/realtime/**
         - id: member
           uri: lb://member-service
           predicates:
