@@ -32,7 +32,8 @@ class S3FileStorageIT {
     private static final String BUCKET = "asebem-prive";
 
     @Container
-    static GenericContainer<?> minio = new GenericContainer<>("minio/minio:RELEASE.2025-04-22T22-12-26Z")
+    // MinIO ne publie plus d'images depuis l'archivage du projet : image Chainguard, maintenue et signée
+    static GenericContainer<?> minio = new GenericContainer<>("cgr.dev/chainguard/minio:latest")
         .withEnv("MINIO_ROOT_USER", USER)
         .withEnv("MINIO_ROOT_PASSWORD", KEY)
         .withCommand("server", "/data")
