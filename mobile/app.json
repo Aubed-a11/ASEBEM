@@ -58,6 +58,12 @@
           "faceIDPermission": "Face ID sert à déverrouiller votre session ASEBEM."
         }
       ]
-    ]
+    ],
+    "owner": "h177",
+    "extra": {
+      "eas": {
+        "projectId": "3920583e-72a5-4a8b-922f-44fb8e50ccad"
+      }
+    }
   }
 }
