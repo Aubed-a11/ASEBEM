@@ -12,6 +12,14 @@ concurrency:
 permissions:
   contents: read
 
+# Maven Central limite le débit (429) : relances automatiques avec attente
+env:
+  MAVEN_ARGS: >-
+    -Daether.connector.http.retryHandler.count=6
+    -Daether.connector.http.retryHandler.interval=10000
+    -Daether.connector.http.retryHandler.serviceUnavailable=429,503
+    -Daether.connector.http.retryHandler.requestTimeout=60000
+
 jobs:
   mobile:
     name: Mobile · tests unitaires et intégration
