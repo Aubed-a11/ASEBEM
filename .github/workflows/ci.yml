@@ -77,7 +77,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21, cache: maven }
       - name: Résoudre les dépendances Maven (cache local pour Trivy)
-        run: mvn -B -ntp -q -f backend/pom.xml dependency:resolve
+        run: mvn -B -ntp -q -f backend/pom.xml -DskipTests install
       - name: Analyse des vulnérabilités (Trivy)
         run: docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
       - name: Recherche de secrets (Gitleaks)
