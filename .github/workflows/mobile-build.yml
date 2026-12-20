@@ -1,0 +1,51 @@
+name: Build mobile (EAS)
+
+# Lancé à la main depuis l'onglet Actions : construit l'app sur les serveurs d'Expo,
+# sans rien installer sur le poste. Secrets requis : EXPO_TOKEN, GOOGLE_SERVICES_JSON.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Profil de build
+        type: choice
+        options: [development, preview, production]
+        default: development
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Vérifier les secrets
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::Secret EXPO_TOKEN manquant (expo.dev, Access tokens)"; exit 1; }
+          [ -n "$GOOGLE_SERVICES_JSON" ] || { echo "::error::Secret GOOGLE_SERVICES_JSON manquant"; exit 1; }
+      - name: Fichier de configuration Firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          mkdir -p firebase
+          printf '%s' "$GOOGLE_SERVICES_JSON" > firebase/google-services.json
+          grep -q '"package_name": *"ma.asebem.app"' firebase/google-services.json \
+            || { echo "::error::Ce google-services.json ne correspond pas à ma.asebem.app"; exit 1; }
+      - run: npm install --no-audit --no-fund
+      - name: Relier le projet Expo
+        env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
+        run: npx eas-cli@latest init --non-interactive --force
+      - name: Build Android sur les serveurs Expo
+        env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }
+        run: |
+          npx eas-cli@latest build --platform android --profile "${{ inputs.profile }}" --non-interactive --no-wait --json > build.json
+          url=$(node -e "const b=require('./build.json');console.log('https://expo.dev/accounts/'+b[0].project.ownerAccount.name+'/projects/'+b[0].project.slug+'/builds/'+b[0].id)" 2>/dev/null || true)
+          echo "### Build lancé" >> "$GITHUB_STEP_SUMMARY"
+          echo "Suivi et téléchargement de l'APK : ${url:-voir expo.dev, onglet Builds}" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url"
